@@ -1,10 +1,9 @@
-html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Không Gian Di Sản Cơ Tu 3D & WebAR</title>
+  <title>CO TU HERITAGE AR — Không gian Di sản Cơ Tu Tây Giang</title>
   <script type="module" src="https://googleapis.com"></script>
   <script src="https://cloudflare.com"></script>
   <style>
@@ -33,7 +32,7 @@ html
       flex-direction: column;
     }
 
-    /* Header */
+    /* Thanh tiêu đề */
     .navbar {
       padding: 1rem 2rem;
       background-color: var(--panel-bg);
@@ -56,8 +55,9 @@ html
       color: #000;
       font-weight: 700;
       font-size: 0.75rem;
-      padding: 0.25rem 0.5rem;
+      padding: 0.25rem 0.55rem;
       border-radius: 4px;
+      letter-spacing: 0.5px;
     }
 
     .navbar h1 {
@@ -245,7 +245,7 @@ html
       background: rgba(0, 0, 0, 0.45);
     }
 
-    /* Hotspots */
+    /* Điểm nóng (Hotspots) */
     .hotspot {
       display: block;
       width: 22px;
@@ -373,23 +373,26 @@ html
 </head>
 <body>
 
+  <!-- Thanh tiêu đề -->
   <header class="navbar">
     <div class="brand">
-      <span class="badge">WEBXR ARCHIVE</span>
+      <span class="badge">CO TU HERITAGE AR</span>
       <div>
-        <h1 id="ui-site-title">Không Gian Di Sản Cơ Tu 3D</h1>
+        <h1 id="ui-site-title">Không Gian Di Sản Cơ Tu Tây Giang</h1>
         <p id="ui-site-subtitle" class="subtitle">Khám phá hiện vật 360° & Thực tế tăng cường (AR)</p>
       </div>
     </div>
 
+    <!-- Bộ chuyển đổi ngôn ngữ -->
     <div class="lang-switcher" role="group" aria-label="Chọn ngôn ngữ">
       <button id="btn-lang-vi" class="lang-btn active" onclick="setLanguage('vi')">Tiếng Việt</button>
       <button id="btn-lang-ktu" class="lang-btn" onclick="setLanguage('ktu')">Bhươih Cơ Tu</button>
     </div>
   </header>
 
+  <!-- Khu vực chính -->
   <main class="museum-container">
+    
+    <!-- Cột trái: Danh sách hiện vật -->
     <aside class="sidebar">
       <h2 id="ui-sidebar-heading">Danh mục hiện vật</h2>
-      <div class="search-box">
-        <input type="text" id="search-input" placeholder="🔍 Tìm tên, chất liệu..." oninput="handleSearch(this.value)" />
