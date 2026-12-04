@@ -291,31 +291,48 @@
     </div>
   </header>
 
-  <main id="app-root" class="museum-container"></main>
+  <main class="museum-container">
+    <aside class="sidebar">
+      <h2 id="ui-sidebar-heading">Danh mục hiện vật</h2>
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="🔍 Tìm tên, chất liệu..." oninput="handleSearch(this.value)" />
+        <button id="clear-search-btn" class="clear-search-btn" onclick="clearSearch()">✕</button>
+      </div>
+      <div id="category-filters" class="category-filters"></div>
+      <ul id="artifact-list" class="artifact-list"></ul>
+    </aside>
 
-  <script>
-    const appRoot = document.getElementById("app-root");
-    appRoot.innerHTML = [
-      '<aside class="sidebar">',
-        '<h2 id="ui-sidebar-heading">Danh mục hiện vật</h2>',
-        '<div class="search-box">',
-          '<input type="text" id="search-input" placeholder="Tìm tên, chất liệu..." oninput="handleSearch(this.value)" />',
-          '<button id="clear-search-btn" class="clear-search-btn" onclick="clearSearch()">✕</button>',
-        '</div>',
-        '<div id="category-filters" class="category-filters"></div>',
-        '<ul id="artifact-list" class="artifact-list"></ul>',
-      '</aside>',
-      '<section class="viewer-stage">',
-        '<model-viewer id="museum-viewer" src="https://modelviewer.dev" alt="Mô hình 3D" ar ar-modes="webxr scene-viewer quick-look" camera-controls auto-rotate shadow-intensity="1.2" environment-image="neutral">',
-          '<button slot="ar-button" id="ui-ar-btn" class="ar-launch-btn">📱 Xem trong không gian thật (AR)</button>',
-          '<div id="hotspots-container"></div>',
-        '</model-viewer>',
-        '<div id="ui-controls-hint" class="viewer-controls-hint">🖱️ Kéo để xoay • 🔍 Cuộn để thu phóng • 📱 Mở trên điện thoại để dùng AR</div>',
-      '</section>',
-      '<aside class="info-panel">',
-        '<div class="info-header">',
-          '<span id="artifact-category" class="tag">Danh mục</span>',
-          '<h2 id="artifact-title">Tên hiện vật</h2>',
-        '</div>',
-        '<div class="meta-grid">',
-          '<div class="meta-item"><small id="ui-label-era">Niên đại</small><strong id="artifact-era">--</strong></div>',
+    <section class="viewer-stage">
+      <model-viewer
+        id="museum-viewer"
+        src="https://modelviewer.dev"
+        alt="Mô hình 3D"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        camera-controls
+        auto-rotate
+        shadow-intensity="1.2"
+        environment-image="neutral"
+      >
+        <button slot="ar-button" id="ui-ar-btn" class="ar-launch-btn">📱 Xem trong không gian thật (AR)</button>
+        <div id="hotspots-container"></div>
+      </model-viewer>
+      <div id="ui-controls-hint" class="viewer-controls-hint">🖱️ Kéo để xoay • 🔍 Cuộn để thu phóng • 📱 Mở trên điện thoại để dùng AR</div>
+    </section>
+
+    <aside class="info-panel">
+      <div class="info-header">
+        <span id="artifact-category" class="tag">Danh mục</span>
+        <h2 id="artifact-title">Tên hiện vật</h2>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <small id="ui-label-era">Niên đại</small>
+          <strong id="artifact-era">--</strong>
+        </div>
+        <div class="meta-item">
+          <small id="ui-label-material">Chất liệu</small>
+          <strong id="artifact-material">--</strong>
+        </div>
+      </div>
