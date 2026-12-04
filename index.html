@@ -1,0 +1,395 @@
+html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Không Gian Di Sản Cơ Tu 3D & WebAR</title>
+  <script type="module" src="https://googleapis.com"></script>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    :root {
+      --bg-dark: #121110;
+      --panel-bg: #1c1a17;
+      --border-color: #332e27;
+      --accent: #d97706;
+      --accent-hover: #f59e0b;
+      --text-main: #f5f5f4;
+      --text-muted: #a8a29e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .navbar {
+      padding: 1rem 2rem;
+      background-color: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .navbar h1 {
+      font-size: 1.2rem;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Chuyển đổi ngôn ngữ */
+    .lang-switcher {
+      display: flex;
+      background-color: #121110;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover { color: var(--text-main); }
+    .lang-btn.active { background-color: var(--accent); color: #000; }
+
+    /* Bố cục 3 cột */
+    .museum-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px 1fr 340px;
+      gap: 1px;
+      background-color: var(--border-color);
+    }
+
+    .sidebar, .info-panel {
+      background-color: var(--panel-bg);
+      padding: 1.25rem;
+      overflow-y: auto;
+    }
+
+    .sidebar h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+      letter-spacing: 1px;
+    }
+
+    /* Tìm kiếm & Lọc */
+    .search-box {
+      position: relative;
+      margin-bottom: 0.75rem;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.6rem 2rem 0.6rem 0.75rem;
+      background-color: #121110;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .search-box input:focus { border-color: var(--accent); }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .category-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .filter-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.3rem 0.65rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-chip:hover { border-color: var(--accent); color: var(--text-main); }
+    .filter-chip.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+
+    /* Danh sách hiện vật */
+    .artifact-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .artifact-item {
+      padding: 0.8rem 0.9rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .artifact-item:hover { border-color: var(--accent); }
+    .artifact-item.active { background: rgba(217, 119, 6, 0.15); border-color: var(--accent); }
+    .artifact-item h3 { font-size: 0.92rem; margin-bottom: 0.2rem; }
+    .artifact-item span { font-size: 0.78rem; color: var(--text-muted); }
+
+    .empty-state {
+      text-align: center;
+      padding: 1.5rem 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border: 1px dashed var(--border-color);
+      border-radius: 8px;
+    }
+
+    /* Sân khấu 3D */
+    .viewer-stage {
+      background: radial-gradient(circle at center, #292524 0%, #0c0a09 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 500px;
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      --poster-color: transparent;
+    }
+
+    .ar-launch-btn {
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.25rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    .ar-launch-btn:hover { background-color: var(--accent-hover); }
+
+    .viewer-controls-hint {
+      text-align: center;
+      padding: 0.55rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    /* Hotspots */
+    .hotspot {
+      display: block;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .hotspot-annotation {
+      background: rgba(18, 17, 16, 0.95);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      color: #fff;
+      display: none;
+      font-size: 0.8rem;
+      padding: 0.5rem 0.75rem;
+      position: absolute;
+      width: 190px;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hotspot:hover .hotspot-annotation,
+    .hotspot:focus .hotspot-annotation { display: block; }
+
+    /* Bảng thông tin bên phải */
+    .tag {
+      display: inline-block;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .info-header h2 { font-size: 1.35rem; margin-bottom: 1rem; line-height: 1.3; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+      padding: 0.75rem;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 8px;
+    }
+
+    .meta-item small { display: block; color: var(--text-muted); font-size: 0.75rem; }
+    .meta-item strong { font-size: 0.88rem; }
+
+    .description {
+      line-height: 1.6;
+      color: #d6d3d1;
+      font-size: 0.92rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .audio-box {
+      border-top: 1px solid var(--border-color);
+      padding-top: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .audio-box label, .qr-box label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    audio { width: 100%; height: 36px; }
+
+    /* Mã QR */
+    .qr-box {
+      border-top: 1px solid var(--border-color);
+      padding-top: 1rem;
+    }
+
+    .qr-content {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    #qrcode-container {
+      background: #ffffff;
+      padding: 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      line-height: 0;
+    }
+
+    .qr-actions { display: flex; flex-direction: column; gap: 0.45rem; }
+    .qr-actions p { font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; }
+
+    .download-qr-btn {
+      background: rgba(217, 119, 6, 0.15);
+      color: var(--accent-hover);
+      border: 1px solid var(--accent);
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .download-qr-btn:hover { background: var(--accent); color: #000; }
+
+    @media (max-width: 960px) {
+      .museum-container { grid-template-columns: 1fr; }
+      .viewer-stage { min-height: 400px; order: -1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="brand">
+      <span class="badge">WEBXR ARCHIVE</span>
+      <div>
+        <h1 id="ui-site-title">Không Gian Di Sản Cơ Tu 3D</h1>
+        <p id="ui-site-subtitle" class="subtitle">Khám phá hiện vật 360° & Thực tế tăng cường (AR)</p>
+      </div>
+    </div>
+
+    <div class="lang-switcher" role="group" aria-label="Chọn ngôn ngữ">
+      <button id="btn-lang-vi" class="lang-btn active" onclick="setLanguage('vi')">Tiếng Việt</button>
+      <button id="btn-lang-ktu" class="lang-btn" onclick="setLanguage('ktu')">Bhươih Cơ Tu</button>
+    </div>
+  </header>
+
+  <main class="museum-container">
+    <aside class="sidebar">
+      <h2 id="ui-sidebar-heading">Danh mục hiện vật</h2>
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="🔍 Tìm tên, chất liệu..." oninput="handleSearch(this.value)" />
